@@ -1,0 +1,102 @@
+{
+  "system_name": "NeuroStim Companion System (Implant + Yocto Bedside Gateway + Cloud)",
+  "device_class": "Class III Connected Medical Device Ecosystem",
+  "components": [
+    {
+      "id": "implant",
+      "name": "Implantable Pulse Generator (IPG)",
+      "trust_boundary": "Patient Body",
+      "kind": "device",
+      "stores_phi": false,
+      "encrypted_at_rest": true,
+      "exposed_debug_interfaces": ["SWD"]
+    },
+    {
+      "id": "gateway",
+      "name": "Bedside Gateway (Yocto ARM Linux)",
+      "trust_boundary": "Clinic / Home LAN",
+      "kind": "process",
+      "stores_phi": true,
+      "encrypted_at_rest": false,
+      "exposed_debug_interfaces": ["JTAG", "UART"]
+    },
+    {
+      "id": "clinician_app",
+      "name": "Clinician Programmer Tablet",
+      "trust_boundary": "Clinic / Home LAN",
+      "kind": "process",
+      "stores_phi": true,
+      "encrypted_at_rest": true
+    },
+    {
+      "id": "cloud",
+      "name": "AWS Telemetry & OTA Cloud",
+      "trust_boundary": "Cloud Backend",
+      "kind": "process",
+      "stores_phi": true,
+      "encrypted_at_rest": true
+    }
+  ],
+  "data_flows": [
+    {
+      "id": "DF-01",
+      "source": "clinician_app",
+      "destination": "gateway",
+      "protocol": "HTTPS/REST",
+      "data_type": "therapy_command",
+      "encrypted": true,
+      "mutual_auth": false,
+      "signed_payload": false,
+      "rate_limited": false,
+      "audit_logged": false,
+      "contains_phi": true,
+      "safety_severity": "CATASTROPHIC",
+      "safety_hazard": "Unauthorized stimulation amplitude change causing patient neurological injury"
+    },
+    {
+      "id": "DF-02",
+      "source": "gateway",
+      "destination": "implant",
+      "protocol": "BLE 5.2",
+      "data_type": "therapy_command",
+      "encrypted": true,
+      "mutual_auth": true,
+      "signed_payload": false,
+      "rate_limited": true,
+      "audit_logged": true,
+      "contains_phi": false,
+      "safety_severity": "CATASTROPHIC",
+      "safety_hazard": "Replay or spoofing of stimulation parameters"
+    },
+    {
+      "id": "DF-03",
+      "source": "gateway",
+      "destination": "cloud",
+      "protocol": "MQTT/TLS",
+      "data_type": "telemetry_phi",
+      "encrypted": false,
+      "mutual_auth": false,
+      "signed_payload": false,
+      "rate_limited": false,
+      "audit_logged": true,
+      "contains_phi": true,
+      "safety_severity": "SERIOUS",
+      "safety_hazard": "Exposure of patient physiological telemetry and loss of clinician alerting"
+    },
+    {
+      "id": "DF-04",
+      "source": "cloud",
+      "destination": "gateway",
+      "protocol": "HTTPS",
+      "data_type": "firmware",
+      "encrypted": true,
+      "mutual_auth": true,
+      "signed_payload": false,
+      "rate_limited": true,
+      "audit_logged": false,
+      "contains_phi": false,
+      "safety_severity": "CATASTROPHIC",
+      "safety_hazard": "Installation of malicious or corrupted bedside gateway firmware"
+    }
+  ]
+}

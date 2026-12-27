@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medthreat-510k"
+version = "1.0.0"
+description = "Threat Model-as-Code generator emitting STRIDE, AAMI TIR57/SW96, ISO 14971 traceability matrices, and Mermaid DFDs for FDA 510(k) submissions."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Arpit Sharma", email = "arpitarsh14@gmail.com" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+medthreat = "medthreat.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
